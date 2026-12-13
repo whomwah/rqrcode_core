@@ -103,6 +103,19 @@ class BoundaryTest < Minitest::Test
     assert_equal 1, RQRCodeCore::QRCode.new("A" * 10, level: :h).version
   end
 
+  def test_data_filling_capacity_exactly_uses_minimal_version
+    # 34 numeric digits at level :m need exactly 128 bits, which is the full
+    # data capacity of a version 1 QR code (QRMAXBITS[:m][0] == 128). Data that
+    # fills a version's capacity exactly is valid (the 4-bit terminator may be
+    # omitted) and must not be bumped to the next, larger version.
+    qr = RQRCodeCore::QRCode.new("1" * 34, level: :m, mode: :number)
+    assert_equal 1, qr.version,
+      "Data that exactly fills version 1 capacity should use version 1, not 2"
+
+    # One more digit no longer fits and must move up to version 2.
+    assert_equal 2, RQRCodeCore::QRCode.new("1" * 35, level: :m, mode: :number).version
+  end
+
   def test_long_numeric_string
     # Test very long numeric strings (tests numeric mode efficiency)
     long_numeric = "1" * 500

@@ -411,7 +411,7 @@ module RQRCodeCore
 
       size_bits = multi_segment? ? @data.sum { |seg| seg.size(version) } : @data.size(version)
 
-      return version if size_bits < max_size_bits
+      return version if size_bits <= max_size_bits
 
       minimum_version(limit: limit, version: version + 1)
     end
